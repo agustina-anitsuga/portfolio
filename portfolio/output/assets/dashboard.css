@@ -88,3 +88,60 @@
     border:2px solid var(--bg);
   }
   input.hscroll::-moz-range-track { background:var(--border); height:6px; border-radius:4px; }
+  /* column titles wrap onto two lines so the desktop table is narrower */
+  thead tr:last-child th { white-space:normal; vertical-align:bottom; min-width:56px; }
+
+  /* sort select + direction: only shown in the card view, where there is no header row */
+  .mobile-sort { display:none; gap:6px; }
+  .mobile-sort button {
+    background:var(--card); border:1px solid var(--border); color:var(--text);
+    padding:8px 12px; border-radius:8px; font-size:13px; white-space:nowrap; cursor:pointer;
+  }
+
+  /* Phones and tablets: page layout. */
+  @media (max-width:1024px) {
+    body { padding:16px 16px 48px; }
+    /* tabs wrap onto several lines as pills, so every one is visible at once */
+    .tabs { flex-wrap:wrap; gap:8px; border-bottom:none; }
+    .tab { white-space:nowrap; padding:8px 14px; font-size:13px; border:1px solid var(--border);
+           border-radius:999px; background:var(--card); }
+    .tab.active { color:var(--bg); background:var(--accent); border-color:var(--accent); }
+    .fxbar { display:block; }
+    .kpi { flex:1 1 calc(50% - 6px); min-width:0; }
+    .chart-card { flex:1 1 100%; min-width:0; max-width:none; height:260px; }
+    .toolbar input { flex:1 1 100%; min-width:0; }
+    .toolbar select { flex:1 1 auto; min-width:0; }
+    .mobile-sort { flex:1 1 100%; }
+    .mobile-sort select { flex:1; }
+    .count { margin-left:0; }
+  }
+
+  /* Card view: every row becomes a card (title, big figures, then the rest as
+     label/value pairs), laid out in as many columns as fit. table.js turns it
+     on for narrow screens and for any table too wide for the window. */
+  .cards-mode .mobile-sort { display:flex; }
+  .cards-mode .table-wrap { max-height:none; overflow:visible; border-radius:0; }
+  .cards-mode input.hscroll { display:none; }
+  .cards-mode table { display:block; background:none; border-radius:0; overflow:visible; font-size:13px; }
+  .cards-mode thead { display:none; }
+  .cards-mode tbody { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap:12px; }
+  .cards-mode #table-annual tbody { grid-template-columns:1fr; }
+  .cards-mode tr { display:grid; grid-template-columns:1fr 1fr; gap:10px 14px; align-content:start;
+       background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 16px; }
+  .cards-mode tr:hover td { background:none; }
+  .cards-mode tr.row-link:active { border-color:var(--accent); }
+  /* divider between the big figures and the details */
+  .cards-mode tr::after { content:""; grid-column:1/-1; order:-1; height:1px; background:var(--border); }
+  .cards-mode td:nth-child(n) { text-align:left; white-space:normal; }
+  .cards-mode td { display:block; padding:0; border:none; min-width:0; overflow-wrap:anywhere; }
+  .cards-mode td::before { content:attr(data-label); display:block; color:var(--muted); font-size:10px;
+               text-transform:uppercase; letter-spacing:.04em; margin-bottom:2px; }
+  .cards-mode td.cell-title { grid-column:1/-1; order:-4; font-size:15px; }
+  .cards-mode td.cell-sub { grid-column:1/-1; order:-3; color:var(--muted); margin-top:-6px; }
+  .cards-mode td.cell-title::before, .cards-mode td.cell-sub::before { display:none; }
+  .cards-mode td.cell-hero { order:-2; font-size:17px; font-weight:600; }
+  .cards-mode td.signal-cell { text-align:left; }
+  /* instruments of an open year: lighter cards nested under it */
+  .cards-mode tr.detail-row { margin-left:16px; background:#13161c; }
+  .cards-mode tr.detail-row td { background:none; font-size:inherit; }
+  .cards-mode tr.detail-row td.detail-name { padding-left:0; }

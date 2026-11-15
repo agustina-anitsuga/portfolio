@@ -19,11 +19,11 @@ function contributionHtml() {
   }
 
   const rows = c.rows.map(r => `<tr>
-    <td><strong>${r.ticker}</strong></td>
-    <td>${r.pct.toFixed(2)}%</td>
-    <td>${r.currency === 'CCL' ? 'Dólar CCL' : 'Pesos'}</td>
-    <td>${ars(r.ars)}</td>
-    <td>${usd(r.usd)}</td>
+    <td class="cell-title"><strong>${r.ticker}</strong></td>
+    <td data-label="%">${r.pct.toFixed(2)}%</td>
+    <td data-label="Se compra en">${r.currency === 'CCL' ? 'Dólar CCL' : 'Pesos'}</td>
+    <td class="cell-hero" data-label="Monto (ARS)">${ars(r.ars)}</td>
+    <td class="cell-hero" data-label="Monto (USD CCL)">${usd(r.usd)}</td>
   </tr>`).join('');
 
   return `

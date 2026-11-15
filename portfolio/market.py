@@ -65,7 +65,7 @@ _MARKETS = (
     # tx-usd / tx-rsu: col5 = Total amount (@Origin, USD), always present;
     # col6 = Total amount (ARS), optional -- old transactions never recorded
     # it, so for those there is no historical ARS amount.
-    Market("usd", "US Stocks", USD, "tx-usd", ars_column=6, usd_column=5),
+    Market("usd", "Acciones USA", USD, "tx-usd", ars_column=6, usd_column=5),
     # tx-cedears: col4 = Total amount (@Local, ARS), what actually trades on
     # BYMA; col6 = Total amount (@Origin, USD), the real USD cost of each
     # transaction. Using both real amounts (instead of doing Ratio math) avoids

@@ -1,3 +1,13 @@
+// On narrow screens the header row is hidden (rows become cards), so sorting
+// moves to this select + direction button. Only visible there; its options are
+// filled by renderHead because their labels depend on the currency.
+function sortControlHtml(marketKey) {
+  return `<span class="mobile-sort">
+        <select data-role="sort" data-market="${marketKey}" aria-label="Ordenar por"></select>
+        <button type="button" data-role="sortdir" data-market="${marketKey}" aria-label="Invertir orden"></button>
+      </span>`;
+}
+
 function buildPage(marketKey) {
   const isGeneral = marketKey === 'general';
   const isTx = marketKey === 'tx';
@@ -24,6 +34,7 @@ function buildPage(marketKey) {
       <label class="toolbar-check">
         <input type="checkbox" data-role="excludersu" data-market="${marketKey}"> Excluir RSU
       </label>
+      ${sortControlHtml(marketKey)}
       <span class="count" data-role="count" data-market="${marketKey}"></span>
     </div>`;
   } else if (marketKey === 'watch') {
@@ -31,6 +42,7 @@ function buildPage(marketKey) {
     // asi que alcanza con buscar por ticker o nombre.
     html += `<div class="toolbar">
       <input type="text" placeholder="Buscar ticker o nombre..." data-role="search" data-market="${marketKey}">
+      ${sortControlHtml(marketKey)}
       <span class="count" data-role="count" data-market="${marketKey}"></span>
     </div>`;
   } else if (isTx) {
@@ -42,6 +54,7 @@ function buildPage(marketKey) {
         ${typeOptions.map(t => `<option value="${t}">${TAB_LABELS[t]}</option>`).join('')}
       </select>
       ${yearSelectHtml(marketKey, allBuyYears())}
+      ${sortControlHtml(marketKey)}
       <span class="count" data-role="count" data-market="${marketKey}"></span>
     </div>`;
   } else if (isGeneral) {
@@ -69,6 +82,7 @@ function buildPage(marketKey) {
       <label class="toolbar-check">
         <input type="checkbox" data-role="excludersu" data-market="${marketKey}"> Excluir RSU
       </label>
+      ${sortControlHtml(marketKey)}
     </div>`;
   } else {
     const rows = DATA.markets[marketKey].rows;
@@ -102,6 +116,7 @@ function buildPage(marketKey) {
         <option value="ars" ${defaultCurrency==='ars'?'selected':''}>Moneda: ARS</option>
         <option value="usd" ${defaultCurrency==='usd'?'selected':''}>Moneda: USD</option>
       </select>
+      ${sortControlHtml(marketKey)}
       <span class="count" data-role="count" data-market="${marketKey}"></span>
     </div>`;
   }
@@ -136,31 +151,56 @@ function renderHead(marketKey) {
   const currency = tableState[marketKey].currency;
   const cols = getCols(marketKey);
   const thead = document.querySelector(`thead[data-role="thead"][data-market="${marketKey}"]`);
-  const headers = cols.map(c => {
-    const label = (c.dual || c.showCurrency) ? `${c.label} (${currency.toUpperCase()})` : c.label;
-    return `<th data-key="${c.key}" data-market="${marketKey}">${label}</th>`;
-  }).join('');
+  const headers = cols.map(c =>
+    `<th data-key="${c.key}" data-market="${marketKey}">${colLabel(c, currency)}</th>`).join('');
   thead.innerHTML = groupHeaderHtml(cols) + `<tr>${headers}</tr>`;
   wireSortHeaders(marketKey);
+  const sortEl = document.querySelector(`[data-role="sort"][data-market="${marketKey}"]`);
+  if (sortEl) {
+    sortEl.innerHTML = cols.map(c =>
+      `<option value="${c.key}">Ordenar: ${cardLabel(c, currency)}</option>`).join('');
+  }
+  syncSortControls(marketKey);
+}
+
+// Sorts the table by a column; used by the headers and by the card-view select.
+function setSort(marketKey, key, dir) {
+  const cols = getCols(marketKey);
+  const col = cols.find(c => c.key === key);
+  tableState[marketKey].sort = { key, dir, dual: !!(col && col.dual) };
+  applyFilters(marketKey, cols);
+}
+
+// Arrow on the sorted header and state of the card-view select/button.
+function syncSortControls(marketKey) {
   const sort = tableState[marketKey].sort;
-  const activeTh = thead.querySelector(`th[data-key="${sort.key}"]`);
-  if (activeTh) activeTh.classList.add(sort.dir === 1 ? 'sorted-asc' : 'sorted-desc');
+  document.querySelectorAll(`#table-${marketKey} th[data-key]`).forEach(h => {
+    h.classList.remove('sorted-asc', 'sorted-desc');
+    if (h.dataset.key === sort.key) h.classList.add(sort.dir === 1 ? 'sorted-asc' : 'sorted-desc');
+  });
+  const sortEl = document.querySelector(`[data-role="sort"][data-market="${marketKey}"]`);
+  if (sortEl) sortEl.value = sort.key;
+  const dirEl = document.querySelector(`[data-role="sortdir"][data-market="${marketKey}"]`);
+  if (dirEl) dirEl.textContent = sort.dir === 1 ? '▲ Asc' : '▼ Desc';
 }
 
 function wireSortHeaders(marketKey) {
-  const cols = getCols(marketKey);
   document.querySelectorAll(`#table-${marketKey} th[data-key]`).forEach(th => {
     th.addEventListener('click', () => {
       const key = th.dataset.key;
-      const col = cols.find(c => c.key === key);
       const cur = tableState[marketKey].sort;
-      const dir = (cur && cur.key === key) ? -cur.dir : -1;
-      tableState[marketKey].sort = { key, dir, dual: !!(col && col.dual) };
-      document.querySelectorAll(`#table-${marketKey} th[data-key]`)
-        .forEach(h => h.classList.remove('sorted-asc','sorted-desc'));
-      th.classList.add(dir === 1 ? 'sorted-asc' : 'sorted-desc');
-      applyFilters(marketKey, cols);
+      setSort(marketKey, key, (cur && cur.key === key) ? -cur.dir : -1);
     });
+  });
+}
+
+function wireSortControls(marketKey) {
+  const sortEl = document.querySelector(`[data-role="sort"][data-market="${marketKey}"]`);
+  const dirEl = document.querySelector(`[data-role="sortdir"][data-market="${marketKey}"]`);
+  if (sortEl) sortEl.addEventListener('change', () => setSort(marketKey, sortEl.value, -1));
+  if (dirEl) dirEl.addEventListener('click', () => {
+    const cur = tableState[marketKey].sort;
+    setSort(marketKey, cur.key, -cur.dir);
   });
 }
 

@@ -39,7 +39,7 @@ def test_every_market_is_present_even_when_empty():
 
 def test_a_market_carries_its_label_rows_and_kpis():
     market = payload()["markets"]["usd"]
-    assert market["label"] == "US Stocks"
+    assert market["label"] == "Acciones USA"
     assert [row["key"] for row in market["rows"]] == ["AAA"]
     assert set(market["kpis"]) == {"ars", "usd", "unpriced"}
 

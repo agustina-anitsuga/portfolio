@@ -67,11 +67,48 @@ function renderAnnualRows(rows, cols, currency) {
   }).join('');
 }
 
+// On narrow screens every row is drawn as a card (see dashboard.css): each
+// cell carries its column name, the first one is the card title, the name its
+// subtitle and the "hero" columns the big figures. Every cell stays visible.
+function decorateCells(tbody, cols, currency) {
+  tbody.querySelectorAll('tr').forEach(tr => {
+    [...tr.children].forEach((td, i) => {
+      const c = cols[i];
+      if (!c) return;
+      td.dataset.label = cardLabel(c, currency);
+      if (i === 0) td.classList.add('cell-title');
+      else if (c.key === 'name') td.classList.add('cell-sub');
+      else if (c.hero) td.classList.add('cell-hero');
+    });
+  });
+}
+
+// Card view (see dashboard.css): always on narrow screens, and on wider ones
+// whenever the table does not fit across the window, so no table ever needs
+// sideways scrolling. Hidden tabs cannot be measured; they are checked again
+// when selected.
+const CARD_BREAKPOINT = 1024;
+function fitTable(page) {
+  const wrap = page.querySelector('.table-wrap');
+  if (!wrap) return;
+  if (window.innerWidth <= CARD_BREAKPOINT) { page.classList.add('cards-mode'); return; }
+  if (!page.classList.contains('active')) return;
+  page.classList.remove('cards-mode');
+  const table = wrap.querySelector('table');
+  if (table.scrollWidth > wrap.clientWidth + 1) page.classList.add('cards-mode');
+}
+
+function fitTables() {
+  document.querySelectorAll('.page').forEach(fitTable);
+  Object.values(hscrollSync).forEach(sync => sync());
+}
+
 function renderRows(marketKey, rows, cols) {
   const currency = tableState[marketKey].currency;
   const tbody = document.querySelector(`#table-${marketKey} tbody`);
   if (marketKey === 'annual') {
     tbody.innerHTML = renderAnnualRows(rows, cols, currency);
+    decorateCells(tbody, cols, currency);
     const countEl = document.querySelector(`[data-role="count"][data-market="annual"]`);
     if (countEl) countEl.textContent = `${rows.length} años`;
     return;
@@ -101,6 +138,7 @@ function renderRows(marketKey, rows, cols) {
     return `<td>${v}</td>`;
     }).join('')}</tr>`;
   }).join('');
+  decorateCells(tbody, cols, currency);
   const countEl = document.querySelector(`[data-role="count"][data-market="${marketKey}"]`);
   if (countEl) {
     const total = marketKey === 'tx' ? DATA.transactions.length
@@ -180,6 +218,9 @@ function applyFilters(marketKey, cols) {
   }
 
   renderRows(marketKey, rows, cols);
+  syncSortControls(marketKey);
+  const page = document.getElementById(`page-${marketKey}`);
+  if (page) fitTable(page);
   // the charts and the KPI pills (absent in Transacciones) are recomputed with
   // the same filtered subset shown in the table.
   if (marketKey !== 'tx' && marketKey !== 'watch' && marketKey !== 'annual') {

@@ -1,5 +1,5 @@
 const MARKET_KEYS = ['general', 'usd', 'cedears', 'merval', 'rsu', 'bonds', 'tx', 'annual', 'aporte', 'watch'];
-const TAB_LABELS = { general: 'General', usd: 'US Stocks', cedears: 'Cedears', merval: 'Acciones Merval', rsu: 'RSU', bonds: 'Bonos', tx: 'Transacciones', annual: 'Anual', aporte: 'Aporte mensual', watch: 'Watchlist' };
+const TAB_LABELS = { general: 'General', usd: 'Acciones USA', cedears: 'Cedears', merval: 'Acciones Merval', rsu: 'RSU', bonds: 'Bonos', tx: 'Transacciones', annual: 'Anual', aporte: 'Aporte mensual', watch: 'Seguimiento' };
 
 // "real" portfolios (not general/tx) -- used to build the combined totals of
 // the General tab without repeating the list everywhere.
@@ -27,9 +27,9 @@ const COLUMNS_DUAL = [
   {key:'avg_cost', label:'Prom. Compra', num:true, dual:true},
   {key:'price', label:'Precio Actual', num:true, dual:true},
   {key:'invested', label:'Invertido', num:true, dual:true},
-  {key:'value', label:'Valor Actual', num:true, dual:true},
+  {key:'value', label:'Valor Actual', num:true, dual:true, hero:true},
   {key:'pl_abs', label:'P&L $', num:true, pl:true, dual:true},
-  {key:'pl_pct', label:'P&L %', num:true, pl:true, pct:true, dual:true},
+  {key:'pl_pct', label:'P&L %', num:true, pl:true, pct:true, dual:true, hero:true},
   {key:'units_sold', label:'Unid. Vend.', num:true},
   {key:'cost_of_sales', label:'Costo Ventas', num:true, dual:true},
   {key:'income_from_sales', label:'Ingreso Ventas', num:true, dual:true},
@@ -51,9 +51,9 @@ const ANNUAL_COLUMNS = [
   {key:'invested', label:'Invertido al Cierre', num:true, dual:true},
   {key:'unrealized', label:'P&L No Realizado', num:true, pl:true, dual:true},
   {key:'realized', label:'P&L Realizado', num:true, pl:true, dual:true},
-  {key:'close_value', label:'Valor al Cierre', num:true, dual:true},
+  {key:'close_value', label:'Valor al Cierre', num:true, dual:true, hero:true},
   {key:'result', label:'Resultado del Año', num:true, pl:true, dual:true},
-  {key:'result_pct', label:'Resultado %', num:true, pl:true, pct:true, dual:true},
+  {key:'result_pct', label:'Resultado %', num:true, pl:true, pct:true, dual:true, hero:true},
 ];
 
 // Only bonds have these: they come from PPI's bond calculator. TIR, parity and
@@ -64,7 +64,7 @@ const BOND_COLUMNS = [
   {key:'bond_coupon', label:'Cupon', num:true, pct:true},
   {key:'bond_next_payment', label:'Prox. Pago'},
   {key:'bond_maturity', label:'Vencimiento'},
-  {key:'bond_duration', label:'Duration', num:true},
+  {key:'bond_duration', label:'Duración', num:true},
   {key:'bond_parity', label:'Paridad', num:true, pct:true},
 ];
 
@@ -76,9 +76,9 @@ const GENERAL_COLUMNS = [
   {key:'pct_portfolio', label:'% Portfolio', num:true, pct:true},
   {key:'unpriced', label:'Sin Precio', num:true},
   {key:'invested', label:'Invertido', num:true, showCurrency:true},
-  {key:'value', label:'Valor Actual', num:true, showCurrency:true},
+  {key:'value', label:'Valor Actual', num:true, showCurrency:true, hero:true},
   {key:'pl_abs', label:'P&L $', num:true, pl:true, showCurrency:true},
-  {key:'pl_pct', label:'P&L %', num:true, pl:true, pct:true, showCurrency:true},
+  {key:'pl_pct', label:'P&L %', num:true, pl:true, pct:true, showCurrency:true, hero:true},
   {key:'realized', label:'P&L Realizado', num:true, pl:true, showCurrency:true},
 ];
 
@@ -86,8 +86,8 @@ const GENERAL_COLUMNS = [
 const TX_COLUMNS = [
   {key:'ticker', label:'Ticker'},
   {key:'market', label:'Tipo'},
-  {key:'op', label:'Operacion'},
-  {key:'date', label:'Fecha'},
+  {key:'op', label:'Operacion', hero:true},
+  {key:'date', label:'Fecha', hero:true},
   {key:'units', label:'Unidades', num:true},
   // everything in ARS first, then everything in USD (same order as the
   // per-instrument-type tables).
@@ -114,24 +114,37 @@ const COLUMN_GROUPS = {
 const WATCHLIST_COLUMNS = [
   {key:'ticker', label:'Ticker'},
   {key:'name', label:'Nombre'},
-  {key:'price', label:'Precio', num:true},
-  {key:'change_pct', label:'% Dia', num:true, pct:true, pl:true},
-  {key:'market_cap', label:'Market Cap (B)', num:true},
-  {key:'eps', label:'EPS', num:true},
-  {key:'signal_price', label:'Signal', signal:true, group:'m1'},
+  {key:'price', label:'Precio', num:true, hero:true},
+  {key:'change_pct', label:'% Dia', num:true, pct:true, pl:true, hero:true},
+  {key:'market_cap', label:'Cap. Bursátil (miles de M)', num:true},
+  {key:'eps', label:'Ganancia por Acción', num:true},
+  {key:'signal_price', label:'Señal', signal:true, group:'m1', hero:true},
   {key:'low52', label:'Min. 52s', num:true, group:'m1'},
   {key:'high52', label:'Max. 52s', num:true, group:'m1'},
-  {key:'target_buy', label:'Target Compra', num:true, group:'m1'},
-  {key:'target_sell', label:'Target Venta', num:true, group:'m1'},
-  {key:'signal_score', label:'Signal', signal:true, group:'m2'},
-  {key:'earnings', label:'Earnings', group:'m2'},
-  {key:'pe', label:'PE', num:true, group:'m2'},
-  {key:'current_ratio', label:'Current Ratio', num:true, group:'m2'},
+  {key:'target_buy', label:'Objetivo Compra', num:true, group:'m1'},
+  {key:'target_sell', label:'Objetivo Venta', num:true, group:'m1'},
+  {key:'signal_score', label:'Señal', signal:true, group:'m2', hero:true},
+  {key:'earnings', label:'Próx. Balance', group:'m2'},
+  {key:'pe', label:'PER', num:true, group:'m2'},
+  {key:'current_ratio', label:'Liquidez Corriente', num:true, group:'m2'},
   {key:'rsi', label:'RSI (14)', num:true, group:'m2'},
-  {key:'debt_to_equity', label:'Debt/Equity', num:true, group:'m2'},
-  {key:'price_to_book', label:'Price/Book', num:true, group:'m2'},
-  {key:'score', label:'Score', num:true, group:'m2'},
+  {key:'debt_to_equity', label:'Deuda/Patrimonio', num:true, group:'m2'},
+  {key:'price_to_book', label:'Precio/Valor Libro', num:true, group:'m2'},
+  {key:'score', label:'Puntaje', num:true, group:'m2'},
 ];
+
+// Header text of a column, with the currency appended to the ones that follow
+// the tab's currency filter.
+function colLabel(c, currency) {
+  return (c.dual || c.showCurrency) ? `${c.label} (${currency.toUpperCase()})` : c.label;
+}
+
+// Same text for the card view (narrow screens), where there is no group header
+// row: the method goes in front so the two "Signal" columns can be told apart.
+const GROUP_SHORT = { m1: 'Met. #1', m2: 'Met. #2' };
+function cardLabel(c, currency) {
+  return (c.group ? `${GROUP_SHORT[c.group]} · ` : '') + colLabel(c, currency);
+}
 
 function getCols(marketKey) {
   if (marketKey === 'general') return GENERAL_COLUMNS;

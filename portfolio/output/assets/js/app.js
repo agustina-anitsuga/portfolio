@@ -17,6 +17,7 @@ function initPage(marketKey) {
   renderHead(marketKey);
   applyFilters(marketKey, cols); // also triggers renderCharts and renderKpis with the filtered set
   wireHScroll(marketKey);
+  wireSortControls(marketKey);
 
   if (isTx) {
     document.querySelector(`[data-role="search"][data-market="tx"]`)
@@ -94,7 +95,7 @@ function selectTab(key) {
   document.getElementById('page-'+key).classList.add('active');
   // the page was display:none until now, so its scrollWidth/clientWidth
   // were unreadable -- recompute the slider range now that it's visible.
-  if (hscrollSync[key]) setTimeout(hscrollSync[key], 0);
+  fitTables();
 }
 
 MARKET_KEYS.forEach((key, i) => {
@@ -111,3 +112,5 @@ MARKET_KEYS.forEach((key, i) => {
 });
 
 MARKET_KEYS.forEach(initPage);
+fitTables();
+window.addEventListener('resize', fitTables);

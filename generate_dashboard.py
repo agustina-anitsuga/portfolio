@@ -72,7 +72,7 @@ PPI CREDENTIALS
 
     Fallback order for each instrument's price:
     1. Live PPI.
-    2. If it is a USD instrument (US Stocks or RSU) and PPI returned nothing
+    2. If it is a USD instrument (Acciones USA or RSU) and PPI returned nothing
        (no credentials, a ticker PPI does not trade, or simply no data because
        the US market is closed right now) -> Yahoo Finance, which needs no API
        key and returns the last available price even when the market is
