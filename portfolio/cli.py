@@ -27,7 +27,8 @@ class DashboardCli:
         try:
             with self._spreadsheet(args) as xlsx_path:
                 snapshot = self._app.snapshot(xlsx_path, with_watchlist=not args.no_watchlist,
-                                              with_annual=not args.no_annual)
+                                              with_annual=not args.no_annual,
+                                              with_contribution=not args.no_contribution)
         except SheetSourceError as error:
             print(f"Error: {error}", file=sys.stderr)
             return 1
@@ -67,11 +68,14 @@ class DashboardCli:
         parser.add_argument("--no-watchlist", action="store_true",
                             help="No calcula la watchlist. Es la parte mas lenta de la corrida "
                                  "(dos consultas por instrumento vigilado) y no afecta al "
-                                 "portfolio: la solapa queda vacia.")
+                                 "portfolio: la solapa Seguimiento no aparece.")
         parser.add_argument("--no-annual", action="store_true",
                             help="No calcula la solapa Anual. Pide el precio de cierre de cada "
                                  "anio de cada instrumento (muchas consultas a PPI/Yahoo) y no "
-                                 "afecta al resto del portfolio: la solapa queda vacia.")
+                                 "afecta al resto del portfolio: la solapa no aparece.")
+        parser.add_argument("--no-contribution", action="store_true",
+                            help="No calcula la solapa Aporte mensual (hoja 'aporte'): la "
+                                 "solapa no aparece.")
         return parser.parse_args(argv)
 
 

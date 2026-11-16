@@ -18,13 +18,15 @@ class SnapshotBuilder:
     from what was traded in 2025.
     """
 
-    def __init__(self, workbook, prices, fx, watchlist=None, history=None, ccl=None):
+    def __init__(self, workbook, prices, fx, watchlist=None, history=None, ccl=None,
+                 with_contribution=True):
         self._workbook = workbook
         self._prices = prices
         self._fx = fx
         self._watchlist = watchlist
         self._history = history
         self._ccl = ccl
+        self._with_contribution = with_contribution
         self._reports = ReportBuilder(workbook, prices)
 
     def build(self):
@@ -39,8 +41,20 @@ class SnapshotBuilder:
             transactions=TransactionLedger(self._workbook.all_transactions(), reports).rows(),
             watchlist=self._watched_rows(),
             ccl=self._ccl,
-            contribution=ContributionPlan(self._workbook.contribution, self._ccl).as_dict(),
+            contribution=self._contribution(),
+            sections=self._sections(),
         )
+
+    def _contribution(self):
+        if not self._with_contribution:
+            return None
+        return ContributionPlan(self._workbook.contribution, self._ccl).as_dict()
+
+    def _sections(self):
+        enabled = {"annual": self._history is not None,
+                   "aporte": self._with_contribution,
+                   "watch": self._watchlist is not None}
+        return frozenset(name for name, on in enabled.items() if on)
 
     def _annual(self):
         """Needs historical prices; without them the tab is simply empty."""

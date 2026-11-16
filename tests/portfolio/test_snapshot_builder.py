@@ -83,3 +83,15 @@ def test_the_market_is_only_asked_once_per_ticker(two_years, fx):
     ppi = FakePpi(prices={"AAA": (5.0, None)})
     build(two_years, fx, ppi=ppi)
     assert len(ppi.price_calls) == 1
+
+
+def test_the_snapshot_lists_only_the_optional_tabs_it_computed(two_years, fx):
+    workbook = PortfolioWorkbook(two_years)
+    prices = PriceResolver(FakePpi(prices={"AAA": (5.0, None)}), FakeYahoo(), fx)
+    snapshot = SnapshotBuilder(workbook, prices, fx, with_contribution=False).build()
+    assert snapshot.sections == frozenset()
+    assert snapshot.contribution is None
+
+
+def test_the_contribution_tab_is_computed_by_default(two_years, fx):
+    assert build(two_years, fx).sections == frozenset({"aporte"})

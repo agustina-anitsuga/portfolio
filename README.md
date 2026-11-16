@@ -9,7 +9,10 @@ una planilla de transacciones, consultando precios en vivo con la API de
 Lee una planilla Excel con las hojas `instrumentos`, `config`, `tx-usd`,
 `tx-cedears`, `tx-merval` y `tx-rsu`, y produce un HTML autocontenido con una
 pestana por tipo de instrumento (US Stocks, Cedears, Acciones Merval, RSU,
-Bonos), mas una pestana general y una de transacciones.
+Bonos), mas una pestana general y una de transacciones. Hay ademas tres
+pestanas opcionales: **Anual**, **Aporte mensual** y **Seguimiento**
+(watchlist), que solo aparecen si se calcularon en esa corrida (ver
+[Solapas opcionales](#solapas-opcionales)).
 
 Cada pestana muestra:
 
@@ -18,7 +21,8 @@ Cada pestana muestra:
 - Tratamiento de ventas: unidades vendidas, costo de ventas, ingreso de ventas
   y P&L realizado, tambien en ambas monedas.
 - Buscador, filtro por sector, por tipo de instrumento, por anio de compra y
-  por moneda, columnas ordenables por click, y graficos.
+  por moneda (por defecto **USD** en todas las pestanas), columnas ordenables
+  por click, y graficos.
 
 El filtro de **anio** esta en todas las pestanas y solo lista anios en los que
 hubo compras. No esconde filas: **recalcula el portfolio** usando unicamente
@@ -179,20 +183,28 @@ la planilla original:
 Los tickers son los de Yahoo, que no siempre coinciden con los de Google
 Finance: `BRK-B` y no `BRKB`, `META` y no `FB`, `BTC-USD` y no `BTC`.
 
-La watchlist se calcula por defecto. Como es la parte mas lenta de la corrida
-(dos consultas por instrumento vigilado) y no cambia nada del portfolio, se
-puede saltear:
+## Solapas opcionales
+
+Las solapas **Anual**, **Aporte mensual** y **Seguimiento** no cambian nada del
+resto del portfolio y se pueden saltear. Una solapa que no se calcula **no
+aparece** en el dashboard (no queda vacia).
+
+| Solapa | Flag para saltearla | Por que conviene saltearla |
+| --- | --- | --- |
+| Anual | `--no-annual` | Pide el precio de cierre de cada año de cada instrumento (muchas consultas a PPI/Yahoo) |
+| Aporte mensual | `--no-contribution` | Solo sirve si la planilla tiene la hoja `aporte` |
+| Seguimiento | `--no-watchlist` | Es la parte mas lenta de la corrida (dos consultas por instrumento vigilado) |
+
+Desde la linea de comandos se calculan las tres por defecto, y los flags se
+combinan:
 
 ```bash
-python3 generate_dashboard.py portfolio.xlsx --out-html portfolio.html --no-watchlist
+python3 generate_dashboard.py portfolio.xlsx --out-html portfolio.html --no-annual --no-watchlist
 ```
 
-La solapa Anual pide el precio de cierre de cada año de cada instrumento
-(muchas consultas a PPI/Yahoo). Para saltearla, y dejarla vacia:
-
-```bash
-python3 generate_dashboard.py portfolio.xlsx --out-html portfolio.html --no-annual
-```
+En la version online es al reves: al lado del boton **Recalcular** hay un
+checkbox por solapa, todos apagados por defecto, y solo se calculan las que
+esten marcadas.
 
 ## Tests
 

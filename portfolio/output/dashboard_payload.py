@@ -25,6 +25,7 @@ class DashboardPayload:
             "fx_rate": self._snapshot.fx.value,
             "fx_source": self._snapshot.fx.source,
             "contribution": self._snapshot.contribution,
+            "sections": sorted(self._snapshot.sections),
             "generated_at": self.generated_at,
         }
 

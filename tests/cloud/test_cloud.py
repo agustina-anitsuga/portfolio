@@ -75,8 +75,11 @@ class FakeSsm:
         return {"Parameter": {"Value": self.values[Name]}}
 
 
-def route(api, key):
-    response = api.handle({"routeKey": key})
+def route(api, key, body=None):
+    event = {"routeKey": key}
+    if body is not None:
+        event["body"] = body
+    response = api.handle(event)
     return response["statusCode"], json.loads(response["body"])
 
 
@@ -123,7 +126,22 @@ def test_refresh_launches_the_worker_in_the_background(s3):
     code, body = route(make_api(s3, lambdas), "POST /refresh")
     assert code == 202
     assert body["state"] == "running"
-    assert lambdas.invocations == [{"FunctionName": "worker-fn", "InvocationType": "Event"}]
+    assert len(lambdas.invocations) == 1
+    call = lambdas.invocations[0]
+    assert (call["FunctionName"], call["InvocationType"]) == ("worker-fn", "Event")
+    assert json.loads(call["Payload"]) == {"annual": False, "aporte": False, "watch": False}
+
+
+def test_refresh_passes_the_chosen_tabs_to_the_worker(s3):
+    lambdas = FakeLambda()
+    route(make_api(s3, lambdas), "POST /refresh", json.dumps({"annual": True, "watch": True}))
+    assert json.loads(lambdas.invocations[0]["Payload"]) == {"annual": True, "aporte": False, "watch": True}
+
+
+def test_an_unreadable_refresh_body_turns_every_tab_off(s3):
+    lambdas = FakeLambda()
+    route(make_api(s3, lambdas), "POST /refresh", "not json")
+    assert json.loads(lambdas.invocations[0]["Payload"]) == {"annual": False, "aporte": False, "watch": False}
 
 
 def test_refresh_while_running_does_not_launch_another(s3):
@@ -186,7 +204,7 @@ def make_worker(s3, build):
 def test_the_worker_publishes_the_dashboard_and_reports_done(s3):
     built = []
 
-    def build(settings, path):
+    def build(settings, path, options):
         built.append(path)
         return FakeDashboard()
 
@@ -202,7 +220,7 @@ def test_the_worker_publishes_the_dashboard_and_reports_done(s3):
 
 
 def test_the_worker_takes_ppi_keys_and_sheet_from_its_configuration(s3):
-    worker, _, seen = make_worker(s3, lambda settings, path: FakeDashboard())
+    worker, _, seen = make_worker(s3, lambda settings, path, options: FakeDashboard())
     worker.run()
     settings = seen["settings"]
     assert (settings.public_key, settings.private_key) == ("pub", "priv")
@@ -212,7 +230,7 @@ def test_the_worker_takes_ppi_keys_and_sheet_from_its_configuration(s3):
 def test_a_failing_run_is_reported_and_leaves_the_old_dashboard(s3):
     s3.objects[DASHBOARD_KEY] = {"Body": b"<html>old</html>"}
 
-    def build(settings, path):
+    def build(settings, path, options):
         raise RuntimeError("PPI no responde")
 
     worker, _, _ = make_worker(s3, build)
@@ -220,3 +238,15 @@ def test_a_failing_run_is_reported_and_leaves_the_old_dashboard(s3):
     assert result["state"] == "error"
     assert result["error"] == "PPI no responde"
     assert s3.objects[DASHBOARD_KEY]["Body"] == b"<html>old</html>"
+
+
+def test_the_worker_forwards_the_chosen_tabs(s3):
+    seen = []
+
+    def build(settings, path, options):
+        seen.append(options)
+        return FakeDashboard()
+
+    worker, _, _ = make_worker(s3, build)
+    worker.run({"annual": True})
+    assert seen == [{"annual": True}]

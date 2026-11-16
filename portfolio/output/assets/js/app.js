@@ -6,7 +6,7 @@ function initPage(marketKey) {
   const isAnnual = marketKey === 'annual';
   const cols = getCols(marketKey);
   tableState[marketKey] = {
-    currency: DEFAULT_CURRENCY[marketKey] || 'ars',
+    currency: DEFAULT_CURRENCY[marketKey] || 'usd',
     sort: {
       key: isGeneral ? 'pl_abs' : (isTx ? 'date' : (isWatch ? 'score' : (isAnnual ? 'year' : 'value'))),
       dir: -1,

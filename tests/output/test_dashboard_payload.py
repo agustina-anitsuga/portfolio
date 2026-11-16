@@ -30,7 +30,7 @@ def payload(**kwargs):
 
 def test_the_payload_has_the_sections_the_page_reads():
     assert set(payload()) == {"markets", "general", "transactions", "watchlist", "annual", "years",
-                              "fx_rate", "fx_source", "contribution", "generated_at"}
+                              "fx_rate", "fx_source", "contribution", "sections", "generated_at"}
 
 
 def test_every_market_is_present_even_when_empty():
@@ -100,3 +100,7 @@ def test_the_transactions_are_passed_through():
 
 def test_the_generation_time_is_stamped():
     assert payload()["generated_at"] == "2026-08-08 14:30"
+
+
+def test_the_generated_optional_tabs_are_listed():
+    assert payload(sections=frozenset({"watch", "annual"}))["sections"] == ["annual", "watch"]

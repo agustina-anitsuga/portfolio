@@ -15,7 +15,7 @@ scripts). Diferencias con el plan original y por que:
 | Clave de Google en un secreto | Workload Identity Federation (`portfolio-google-credentials`, sin secretos) | La organizacion de Google bloquea crear claves JSON |
 | HTML pide `latest.json` con `fetch` | El worker genera el mismo HTML autocontenido de siempre y la pagina lo muestra en un iframe con un link firmado de S3 (5 min) | Cero cambios en el JS del dashboard y el modo archivo local sigue igual |
 | Cognito + Lambda@Edge para proteger la pagina | La pagina de CloudFront es solo el login y el boton, sin datos; los datos salen de la API con JWT | Menos piezas, misma proteccion |
-| Camino rapido / lento | Un solo camino: cada recalculo hace todo (incluida Anual y watchlist) | Al ser asincrono no hay limite de 29 s; la Lambda tiene 15 min. Optimizar si resulta lento |
+| Camino rapido / lento | Un solo camino, con checkboxes junto a Recalcular para sumar las solapas opcionales (Anual, Aporte mensual, Seguimiento), apagadas por defecto | Al ser asincrono no hay limite de 29 s; la Lambda tiene 15 min. Lo lento solo corre si se pide |
 
 Pendiente (etapa 4): refresh programado con EventBridge, cache persistente de
 cierres historicos y alarma si falla.
@@ -62,7 +62,11 @@ el Origin Access Control de CloudFront (que igual se llama `portfolio-site`).
 - `portfolio/cloud/worker.py`: lee las claves de SSM, baja la planilla de Drive,
   calcula y sube `dashboard/index.html`. Usa hora argentina (UTC-3).
 - `aws/site/index.html`: login (OAuth code + PKCE), boton Recalcular con
-  polling cada 3 s, e iframe con el dashboard.
+  polling cada 3 s, e iframe con el dashboard. Los checkboxes Anual, Aporte
+  mensual y Seguimiento (apagados por defecto) viajan como cuerpo de
+  `POST /refresh` (`{"annual": bool, "aporte": bool, "watch": bool}`); la API
+  se los pasa al worker como payload de la invocacion y las solapas no
+  calculadas no aparecen en el dashboard.
 
 ## Resumen de la propuesta
 

@@ -31,12 +31,15 @@ class DashboardWorker:
         self._build_dashboard = build_dashboard or _build_dashboard
         self._sheet_factory = sheet_factory
 
-    def run(self):
+    def run(self, options=None):
+        """`options` says which optional tabs to compute (annual, aporte,
+        watch); missing ones are off."""
+        options = options or {}
         try:
             settings = self._settings()
             sheet = self._sheet(settings)
             with sheet.downloaded() as xlsx_path:
-                dashboard = self._build_dashboard(settings, xlsx_path)
+                dashboard = self._build_dashboard(settings, xlsx_path, options)
             self._s3.put_object(Bucket=self._bucket, Key=DASHBOARD_KEY,
                                 Body=dashboard.render().encode("utf-8"),
                                 ContentType="text/html; charset=utf-8",
@@ -72,10 +75,15 @@ class DashboardWorker:
         return self._ssm.get_parameter(Name=name, WithDecryption=decrypt)["Parameter"]["Value"]
 
 
-def _build_dashboard(settings, xlsx_path):
+def _build_dashboard(settings, xlsx_path, options):
     from ..app import PortfolioApp
     from ..output.html_dashboard import HtmlDashboard
-    return HtmlDashboard(PortfolioApp(settings).snapshot(xlsx_path))
+    snapshot = PortfolioApp(settings).snapshot(
+        xlsx_path,
+        with_annual=bool(options.get("annual")),
+        with_contribution=bool(options.get("aporte")),
+        with_watchlist=bool(options.get("watch")))
+    return HtmlDashboard(snapshot)
 
 
 def handler(event, context):
@@ -83,4 +91,4 @@ def handler(event, context):
     time.tzset()
     import boto3
     worker = DashboardWorker(boto3.client("s3"), boto3.client("ssm"), dict(os.environ))
-    return worker.run()
+    return worker.run(event if isinstance(event, dict) else None)

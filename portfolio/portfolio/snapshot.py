@@ -17,6 +17,9 @@ class PortfolioSnapshot:
     annual: list = field(default_factory=list)
     ccl: object = None
     contribution: dict = None
+    # optional tabs that were actually computed in this run ("annual",
+    # "aporte", "watch"); the dashboard hides the rest.
+    sections: frozenset = frozenset()
 
     @property
     def years(self):

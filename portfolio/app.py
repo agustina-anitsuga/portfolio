@@ -26,12 +26,13 @@ class PortfolioApp:
         self._bonds = bonds if bonds is not None else BondCalculator(session)
         self._watchlist = watchlist if watchlist is not None else WatchlistBuilder()
 
-    def snapshot(self, xlsx_path, with_watchlist=True, with_annual=True):
+    def snapshot(self, xlsx_path, with_watchlist=True, with_annual=True, with_contribution=True):
         """`with_watchlist=False` skips the watchlist entirely: it is the
         slowest part of a run (two Yahoo calls per watched instrument) and it
         has nothing to do with the portfolio itself. `with_annual=False` skips
         the year-end prices (one history request per instrument and year), so
-        the annual tab stays empty."""
+        the annual tab stays empty. Each one turned off also hides its tab in
+        the dashboard, like `with_contribution=False` (the monthly plan)."""
         workbook = PortfolioWorkbook(xlsx_path)
         rates = FxRateProvider(self._ppi)
         fx = rates.resolve(workbook.manual_fx)
@@ -39,4 +40,5 @@ class PortfolioApp:
         prices = PriceResolver(self._ppi, self._yahoo, fx, self._bonds)
         watchlist = self._watchlist if with_watchlist else None
         history = HistoricalPrices(self._ppi, self._yahoo) if with_annual else None
-        return SnapshotBuilder(workbook, prices, fx, watchlist, history, ccl).build()
+        return SnapshotBuilder(workbook, prices, fx, watchlist, history, ccl,
+                               with_contribution).build()

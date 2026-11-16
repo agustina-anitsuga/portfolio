@@ -1,4 +1,7 @@
-const MARKET_KEYS = ['general', 'usd', 'cedears', 'merval', 'rsu', 'bonds', 'tx', 'annual', 'aporte', 'watch'];
+// Optional tabs only show up when the run generated them (DATA.sections).
+const OPTIONAL_TABS = ['annual', 'aporte', 'watch'];
+const MARKET_KEYS = ['general', 'usd', 'cedears', 'merval', 'rsu', 'bonds', 'tx', 'annual', 'aporte', 'watch']
+  .filter(k => !OPTIONAL_TABS.includes(k) || (DATA.sections || []).includes(k));
 const TAB_LABELS = { general: 'General', usd: 'Acciones USA', cedears: 'Cedears', merval: 'Acciones Merval', rsu: 'RSU', bonds: 'Bonos', tx: 'Transacciones', annual: 'Anual', aporte: 'Aporte mensual', watch: 'Seguimiento' };
 
 // "real" portfolios (not general/tx) -- used to build the combined totals of
@@ -10,7 +13,7 @@ const pagesEl = document.getElementById('pages');
 
 // Each table shows ONE currency at a time (the base columns plus the 10
 // "dual" columns resolved by that tab own currency filter).
-const DEFAULT_CURRENCY = { general: 'usd', usd: 'usd', cedears: 'ars', merval: 'ars', rsu: 'usd', bonds: 'ars', annual: 'usd' };
+const DEFAULT_CURRENCY = { general: 'usd', usd: 'usd', cedears: 'usd', merval: 'usd', rsu: 'usd', bonds: 'usd', annual: 'usd' };
 
 const COLUMNS_BASE = [
   {key:'key', label:'Ticker'},
