@@ -116,6 +116,9 @@ function buildPage(marketKey) {
         <option value="ars" ${defaultCurrency==='ars'?'selected':''}>Moneda: ARS</option>
         <option value="usd" ${defaultCurrency==='usd'?'selected':''}>Moneda: USD</option>
       </select>
+      <label class="toolbar-check">
+        <input type="checkbox" data-role="showclosed" data-market="${marketKey}"> Ver cerradas
+      </label>
       ${sortControlHtml(marketKey)}
       <span class="count" data-role="count" data-market="${marketKey}"></span>
     </div>`;

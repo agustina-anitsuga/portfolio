@@ -199,7 +199,10 @@ function filterRows(marketKey) {
 
 function applyFilters(marketKey, cols) {
   const currency = tableState[marketKey].currency;
-  let rows = filterRows(marketKey);
+  const filtered = filterRows(marketKey);
+  // closed positions only leave the table: the KPIs, charts and notes below
+  // keep using `filtered`, so their realized P&L still counts.
+  let rows = showClosed(marketKey) ? filtered : filtered.filter(r => !isClosed(r));
 
   const sortState = tableState[marketKey].sort;
   if (sortState) {
@@ -224,10 +227,10 @@ function applyFilters(marketKey, cols) {
   // the charts and the KPI pills (absent in Transacciones) are recomputed with
   // the same filtered subset shown in the table.
   if (marketKey !== 'tx' && marketKey !== 'watch' && marketKey !== 'annual') {
-    renderCharts(marketKey, rows);
-    renderKpis(marketKey, rows);
-    renderUnpricedNote(marketKey, rows);
-    renderScopeNote(marketKey, rows);
+    renderCharts(marketKey, filtered);
+    renderKpis(marketKey, filtered);
+    renderUnpricedNote(marketKey, filtered);
+    renderScopeNote(marketKey, filtered);
   }
 }
 

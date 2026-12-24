@@ -34,6 +34,8 @@ function initPage(marketKey) {
       .addEventListener('change', () => applyFilters(marketKey, cols));
     document.querySelector(`[data-role="insttype"][data-market="${marketKey}"]`)
       .addEventListener('change', () => applyFilters(marketKey, cols));
+    document.querySelector(`[data-role="showclosed"][data-market="${marketKey}"]`)
+      .addEventListener('change', () => applyFilters(marketKey, cols));
   }
 
   // the year filter exists in all three kinds of tab (general, per instrument

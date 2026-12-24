@@ -13,6 +13,19 @@ function generalMarketRows(m) {
   return marketRows(m, currentYear('general'));
 }
 
+// A position that was sold off entirely: it no longer holds units, it only
+// keeps its realized P&L. The tolerance absorbs float leftovers of the sales.
+function isClosed(r) {
+  return r.units !== null && r.units !== undefined && Math.abs(r.units) < 1e-9;
+}
+
+// Closed positions are hidden from the table unless the "Ver cerradas"
+// checkbox of that tab is on.
+function showClosed(marketKey) {
+  const el = document.querySelector(`[data-role="showclosed"][data-market="${marketKey}"]`);
+  return !el || el.checked;
+}
+
 function _unpricedCount(rows) {
   // same criterion as Kpis in Python: no value in either currency.
   return rows.filter(r => r.value_ars === null && r.value_usd === null).length;
